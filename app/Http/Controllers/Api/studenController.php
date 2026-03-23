@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Student;
+use Illuminate\Http\Request; 
+use Illuminate\Support\Facades\Validator;
+
+class studenController extends Controller
+{
+    public function index(){
+        $students = Student::all();
+
+        $data = [
+            'students'=> $students,
+            'status'=>200
+        ];
+        
+        return response()->json($data,200);
+    }
+
+    public function store(Request $request){
+        $validator = Validator::make($request->all(),[
+            'name'=> 'required|max:255',
+            'email'=> 'required|email|unique:students',
+            'phone'=> 'required|digits:10',
+            'genero'=> 'required'
+        ]);
+
+        if($validator->fails()){
+            $data = [
+                'message' => 'Error en la validacion de datos',
+                'error'=> $validator->errors(),
+                'status'=> 400
+            ];
+            return response()->json($data,400);
+        }
+
+        $student = Student::create([
+            'name'=> $request->name,
+            'email'=> $request->email,
+            'phone'=> $request->phone,
+            'genero'=> $request->genero,
+        ]);
+
+        if(!$student){
+            $data = [
+                'message' => 'Error al crear estudiante',
+                'status'=> 500
+            ];
+            return response()->json($data,500);
+        }
+
+        $data = [
+            'student' => $student,
+            'status' => 201
+        ];
+        return response()->json($data,201);
+    }
+
+    public function show($id){
+        $student = Student::find($id);
+
+        if(!$student){
+            $data = [
+                'message'=>'Estudiante no encontrado',
+                'status'=> 404
+            ];
+            return response()->json($data,404);
+        }
+
+        $data = [
+            'students'=>$student,
+            'status'=>200
+        ];
+        return response()->json($data,200);
+    }
+
+    public function destroy($id){
+        $student = Student::find($id);
+
+        if(!$student){
+            $data = [
+                'message'=>'Estudiante no encontrado',
+                'status'=>404
+            ];
+            return response()->json($data,404);
+        }
+
+        $student->delete();
+
+        $data = [
+            'message'=>'Estudiante eliminado',
+            'status'=>200
+        ];
+        return response()->json($data,200);
+    }
+
+    public function update(Request $request, $id){
+        $student = Student::find($id);
+
+        if(!$student){
+            $data = [
+                'message'=>'Estudiante no encontrado',
+                'status'=>404
+            ];
+            return response()->json($data,404);
+        }
+
+        $validator = Validator::make($request->all(),[
+            'name'=> 'required|max:255',
+            'email'=> 'required|email|unique:students',
+            'phone'=> 'required|digits:10',
+            'genero'=> 'required'
+        ]);
+
+        if($validator->fails()){
+            $data = [
+                'message' => 'Error en la validacion de datos',
+                'error'=> $validator->errors(),
+                'status'=> 400
+            ];
+            return response()->json($data,400);
+        }
+
+        $student->name = $request->name;
+        $student->email = $request->email;
+        $student->phone = $request->phone;
+        $student->genero= $request->genero;
+    
+        $student->save();
+
+        $data = [
+            'message'=>'Estudiante actualizado',
+            'student'=> $student,
+            'status'=> 200
+        ];
+        return response()->json($data,200);
+    }
+
+    public function updatePartial(Request $request, $id){
+        $student = Student::find($id);
+
+        if(!$student){
+            $data = [
+                'message'=>'Estudiante no encontrado',
+                'status'=>404
+            ];
+            return response()->json($data,404);
+        }
+
+        $validator = Validator::make($request->all(),[
+            'name'=> 'max:255',
+            'email'=> 'email|unique:students',
+            'phone'=> 'digits:10'
+            // 'genero' no necesita regla si es opcional
+        ]);
+    
+        if($validator->fails()){
+            $data = [
+                'message' => 'Error en la validacion de datos',
+                'error'=> $validator->errors(),
+                'status'=> 400
+            ];
+            return response()->json($data,400);
+        }
+
+        if($request->has('name')){
+            $student->name = $request->name;
+        }
+
+        if($request->has('email')){
+            $student->email = $request->email;
+        }
+
+        if($request->has('phone')){
+            $student->phone = $request->phone;
+        }
+
+        if($request->has('genero')){
+            $student->genero = $request->genero;
+        }
+
+        $student->save();
+
+        $data = [
+            'message'=>'Estudiante actualizado',
+            'student'=> $student,
+            'status'=> 200
+        ];
+        return response()->json($data,200);
+    }
+}
